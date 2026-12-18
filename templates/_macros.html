@@ -1,0 +1,33 @@
+{% macro item_card(item) %}
+<a class="card card-{{ item.type }}" href="{{ url_for('item_detail', item_id=item.id) }}">
+  <div class="card-media">
+    {% if item.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}" loading="lazy">
+    {% else %}
+      <span class="card-noimg">No photo</span>
+    {% endif %}
+    <span class="chip chip-{{ item.type }}">{{ 'Lost' if item.type == 'lost' else 'Found' }}</span>
+  </div>
+  <div class="card-body">
+    <h3>{{ item.name }}</h3>
+    <p class="card-meta">{{ item.location }}</p>
+    <p class="card-meta">{{ 'Lost' if item.type == 'lost' else 'Found' }} on {{ item.date_event|pretty_date }}</p>
+    <p class="card-cat">{{ item.category }}</p>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro empty_state(title, text) %}
+<div class="empty">
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+  <div class="empty-actions">
+    <a class="btn btn-lost" href="{{ url_for('report_item', kind='lost') }}">Report a lost item</a>
+    <a class="btn btn-found" href="{{ url_for('report_item', kind='found') }}">Report a found item</a>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro field_error(errors, name) %}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors.get(name) }}</p>{% endif %}
+{% endmacro %}

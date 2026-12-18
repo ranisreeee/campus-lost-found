@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+lostfound.db
+.secret_key
+static/uploads/*
+!static/uploads/.gitkeep

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card, empty_state %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <h1>Lost something on campus? Check here first.</h1>
+      <p class="lead">Search what other students have turned in, or post what you've lost so whoever finds it can reach you.</p>
+
+      <form class="search-bar" action="{{ url_for('browse') }}" method="get" role="search">
+        <label class="sr-only" for="hero-q">Search items</label>
+        <input id="hero-q" name="q" type="search" maxlength="100" placeholder="Black wallet, blue bottle, ID card">
+        <label class="sr-only" for="hero-type">Lost or found</label>
+        <select id="hero-type" name="type">
+          <option value="">Lost and found</option>
+          <option value="lost">Lost only</option>
+          <option value="found">Found only</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+
+      <p class="hero-stats">
+        {% if stats.lost + stats.found + stats.resolved == 0 %}
+          Nothing has been posted yet. Be the first to report something.
+        {% else %}
+          Right now: <strong>{{ stats.lost }}</strong> lost {{ 'report' if stats.lost == 1 else 'reports' }},
+          <strong>{{ stats.found }}</strong> found {{ 'item' if stats.found == 1 else 'items' }},
+          <strong>{{ stats.resolved }}</strong> returned to owners.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <a class="action-tile action-lost" href="{{ url_for('report_item', kind='lost') }}">
+        <strong>I lost something</strong>
+        <span>Describe it and where you last had it.</span>
+      </a>
+      <a class="action-tile action-found" href="{{ url_for('report_item', kind='found') }}">
+        <strong>I found something</strong>
+        <span>Help it get back to its owner.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Recently posted</h2>
+      <a href="{{ url_for('browse') }}">See all items</a>
+    </div>
+    {% if recent %}
+      <div class="grid">
+        {% for item in recent %}{{ item_card(item) }}{% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state("No items posted yet", "When students report lost or found items, they'll appear here.") }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

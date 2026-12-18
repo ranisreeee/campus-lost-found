@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p class="crumbs"><a href="{{ url_for('browse') }}">Browse items</a></p>
+
+    {% if item.status == 'resolved' %}
+      <div class="banner banner-resolved">This item has been returned. The post is kept for reference.</div>
+    {% endif %}
+
+    <div class="detail">
+      <div class="detail-media {{ 'detail-media-empty' if not item.image_filename }}">
+        {% if item.image_filename %}
+          <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="Photo of {{ item.name }}">
+        {% else %}
+          <span>No photo was added</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <div class="chip-row">
+          <span class="chip chip-{{ item.type }}">{{ 'Lost' if item.type == 'lost' else 'Found' }}</span>
+          {% if item.status == 'resolved' %}<span class="chip chip-resolved">Returned</span>{% endif %}
+        </div>
+        <h1>{{ item.name }}</h1>
+        <p class="detail-desc">{{ item.description }}</p>
+
+        <dl class="facts">
+          <div><dt>Category</dt><dd>{{ item.category }}</dd></div>
+          <div><dt>{{ 'Date lost' if item.type == 'lost' else 'Date found' }}</dt><dd>{{ item.date_event|pretty_date }}</dd></div>
+          <div><dt>{{ 'Lost at' if item.type == 'lost' else 'Found at' }}</dt><dd>{{ item.location }}</dd></div>
+          <div><dt>Posted by</dt><dd>{{ item.poster_name }} on {{ item.created_at|pretty_date }}</dd></div>
+        </dl>
+
+        <div class="contact-box">
+          <h2>{{ 'If you found it' if item.type == 'lost' else 'If it is yours' }}</h2>
+          {% if g.user %}
+            <p class="contact-value">{{ item.contact }}</p>
+            <p class="hint">Meet on campus in a public place. Ask the owner to describe a detail that isn't in the post before handing it over.</p>
+          {% else %}
+            <p>Contact details are visible to logged-in students only.</p>
+            <a class="btn btn-primary" href="{{ url_for('login', next=request.path) }}">Log in to see contact details</a>
+          {% endif %}
+        </div>
+
+        {% if owner %}
+          <div class="owner-actions">
+            <a class="btn btn-ghost" href="{{ url_for('edit_item', item_id=item.id) }}">Edit post</a>
+            <form method="post" action="{{ url_for('toggle_resolved', item_id=item.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('item_detail', item_id=item.id) }}">
+              <button class="btn btn-primary" type="submit">{{ 'Mark as active again' if item.status == 'resolved' else 'Mark as returned' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" data-confirm="Delete this post permanently?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-danger" type="submit">Delete</button>
+            </form>
+          </div>
+        {% elif g.user %}
+          <details class="flag">
+            <summary>Flag this post</summary>
+            {% if already_reported %}
+              <p class="hint">You've flagged this post. An admin will review it.</p>
+            {% else %}
+              <form method="post" action="{{ url_for('report_post', item_id=item.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <label for="reason">What's wrong with it?</label>
+                <textarea id="reason" name="reason" rows="3" minlength="5" maxlength="300" required placeholder="Spam, offensive content, not a real item"></textarea>
+                <button class="btn btn-danger btn-sm" type="submit">Send flag</button>
+              </form>
+            {% endif %}
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow error-page">
+    <p class="error-code">{{ code }}</p>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="lead-sm">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Back to the home page</a>
+  </div>
+</section>
+{% endblock %}

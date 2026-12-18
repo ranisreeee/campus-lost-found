@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}My posts | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h1 class="page-title">My posts</h1>
+      <p class="muted">{{ active }} active, {{ resolved }} returned</p>
+    </div>
+
+    {% if items %}
+      <ul class="post-list">
+        {% for item in items %}
+        <li class="post-row {{ 'is-resolved' if item.status == 'resolved' }}">
+          <a class="post-thumb" href="{{ url_for('item_detail', item_id=item.id) }}" tabindex="-1" aria-hidden="true">
+            {% if item.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="">
+            {% else %}<span>No photo</span>{% endif %}
+          </a>
+          <div class="post-main">
+            <div class="chip-row">
+              <span class="chip chip-{{ item.type }}">{{ 'Lost' if item.type == 'lost' else 'Found' }}</span>
+              {% if item.status == 'resolved' %}<span class="chip chip-resolved">Returned</span>{% endif %}
+            </div>
+            <h2><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></h2>
+            <p class="muted">{{ item.location }}, {{ item.date_event|pretty_date }}</p>
+          </div>
+          <div class="post-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('toggle_resolved', item_id=item.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ 'Reopen' if item.status == 'resolved' else 'Mark returned' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}" data-confirm="Delete &quot;{{ item.name }}&quot; permanently?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty_state("You haven't posted anything yet", "Lost something, or found something? Post it and we'll show it to the whole campus.") }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

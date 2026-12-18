@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Admin | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="page-title">Admin</h1>
+    <p class="muted">{{ stats.users }} users, {{ stats.items }} posts, {{ stats.reports }} open {{ 'flag' if stats.reports == 1 else 'flags' }}.</p>
+
+    <h2 class="block-title">Flagged posts</h2>
+    {% if reports %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Post</th><th>Reason</th><th>Flagged by</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for r in reports %}
+            <tr>
+              <td><a href="{{ url_for('item_detail', item_id=r.item_id) }}">{{ r.item_name }}</a><br><span class="muted">by {{ r.poster_name }}</span></td>
+              <td class="cell-wrap">{{ r.reason }}</td>
+              <td>{{ r.reporter_name }}</td>
+              <td>{{ r.created_at|pretty_date }}</td>
+              <td class="cell-actions">
+                <form method="post" action="{{ url_for('dismiss_report', report_id=r.id) }}">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">Dismiss</button>
+                </form>
+                <form method="post" action="{{ url_for('delete_item', item_id=r.item_id) }}" data-confirm="Remove &quot;{{ r.item_name }}&quot; permanently?">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+                  <button class="btn btn-danger btn-sm" type="submit">Remove post</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-inline">No open flags. Nothing needs your attention.</p>
+    {% endif %}
+
+    <h2 class="block-title">All posts</h2>
+    <form class="inline-search" method="get" action="{{ url_for('admin_dashboard') }}">
+      <label class="sr-only" for="admin-q">Search posts</label>
+      <input id="admin-q" name="q" type="search" value="{{ q }}" maxlength="100" placeholder="Item name, poster name or email">
+      <button class="btn btn-primary btn-sm" type="submit">Search</button>
+      {% if q %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin_dashboard') }}">Clear</a>{% endif %}
+    </form>
+
+    {% if items %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Item</th><th>Status</th><th>Posted by</th><th>Date</th><th>Flags</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for i in items %}
+            <tr>
+              <td><a href="{{ url_for('item_detail', item_id=i.id) }}">{{ i.name }}</a></td>
+              <td>
+                <span class="chip chip-{{ i.type }}">{{ 'Lost' if i.type == 'lost' else 'Found' }}</span>
+                {% if i.status == 'resolved' %}<span class="chip chip-resolved">Returned</span>{% endif %}
+              </td>
+              <td>{{ i.poster_name }}<br><span class="muted">{{ i.poster_email }}</span></td>
+              <td>{{ i.created_at|pretty_date }}</td>
+              <td>{{ i.open_reports }}</td>
+              <td class="cell-actions">
+                <form method="post" action="{{ url_for('delete_item', item_id=i.id) }}" data-confirm="Remove &quot;{{ i.name }}&quot; permanently?">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-inline">{{ 'No posts match that search.' if q else 'No posts have been created yet.' }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

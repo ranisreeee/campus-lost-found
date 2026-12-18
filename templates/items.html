@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card, empty_state %}
+{% block title %}Browse items | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="page-title">Browse items</h1>
+
+    <form class="filters" method="get" action="{{ url_for('browse') }}">
+      <div class="filter-field filter-wide">
+        <label for="q">Search</label>
+        <input id="q" name="q" type="search" maxlength="100" value="{{ filters.q }}" placeholder="Name or description">
+      </div>
+      <div class="filter-field">
+        <label for="type">Status</label>
+        <select id="type" name="type">
+          <option value="">Lost and found</option>
+          <option value="lost" {{ 'selected' if filters.type == 'lost' }}>Lost</option>
+          <option value="found" {{ 'selected' if filters.type == 'found' }}>Found</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="location">Location</label>
+        <input id="location" name="location" list="location-list" maxlength="100" value="{{ filters.location }}" placeholder="e.g. Library">
+        <datalist id="location-list">
+          {% for loc in locations %}<option value="{{ loc }}">{% endfor %}
+        </datalist>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        {% if query_args %}<a class="btn btn-ghost" href="{{ url_for('browse') }}">Clear</a>{% endif %}
+      </div>
+    </form>
+
+    <p class="result-count">{{ total }} {{ 'item' if total == 1 else 'items' }} found</p>
+
+    {% if items %}
+      <div class="grid">
+        {% for item in items %}{{ item_card(item) }}{% endfor %}
+      </div>
+
+      {% if pages > 1 %}
+      <nav class="pagination" aria-label="Pages">
+        {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('browse', page=page-1, **query_args) }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('browse', page=page+1, **query_args) }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      {% if query_args %}
+        {{ empty_state("No items match these filters", "Try fewer words or clear a filter. If it isn't listed yet, post it so a finder can reach you.") }}
+      {% else %}
+        {{ empty_state("No items posted yet", "When students report lost or found items, they'll appear here.") }}
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

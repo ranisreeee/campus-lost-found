@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% set is_lost = (kind == 'lost') %}
+{% set editing = item is not none %}
+{% block title %}{{ 'Edit post' if editing else ('Report a lost item' if is_lost else 'Report a found item') }} | Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <h1 class="page-title">
+      {% if editing %}Edit your {{ 'lost' if is_lost else 'found' }} post
+      {% elif is_lost %}Report a lost item
+      {% else %}Report a found item{% endif %}
+    </h1>
+    <p class="lead-sm">
+      {% if is_lost %}The more specific you are, the easier it is for a finder to recognise your item.
+      {% else %}Describe it without giving away one detail, so the real owner can prove it's theirs.{% endif %}
+    </p>
+
+    <form class="form-card" method="post" enctype="multipart/form-data" novalidate
+          action="{{ url_for('edit_item', item_id=item.id) if editing else url_for('report_item', kind=kind) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="name">Item name</label>
+        <input id="name" name="name" type="text" required minlength="3" maxlength="100"
+               value="{{ form.get('name', '') }}" placeholder="Black leather wallet" aria-describedby="name-error">
+        {{ field_error(errors, 'name') }}
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5" required minlength="10" maxlength="1000"
+                  data-counter="description-count" aria-describedby="description-error">{{ form.get('description', '') }}</textarea>
+        <p class="hint"><span id="description-count">0</span> / 1000 characters. Mention colour, brand and marks.</p>
+        {{ field_error(errors, 'description') }}
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category" required aria-describedby="category-error">
+            <option value="">Choose a category</option>
+            {% for c in categories %}
+              <option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error(errors, 'category') }}
+        </div>
+        <div class="field">
+          <label for="date_event">{{ 'Date lost' if is_lost else 'Date found' }}</label>
+          <input id="date_event" name="date_event" type="date" required max="{{ today }}"
+                 value="{{ form.get('date_event', '') }}" aria-describedby="date_event-error">
+          {{ field_error(errors, 'date_event') }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="location">{{ 'Where did you lose it?' if is_lost else 'Where did you find it?' }}</label>
+        <input id="location" name="location" type="text" required minlength="2" maxlength="120"
+               value="{{ form.get('location', '') }}" placeholder="Central library, second floor" aria-describedby="location-error">
+        {{ field_error(errors, 'location') }}
+      </div>
+
+      <div class="field">
+        <label for="contact">Contact information</label>
+        <input id="contact" name="contact" type="text" required minlength="5" maxlength="150"
+               value="{{ form.get('contact', '') }}" placeholder="Email or phone number" aria-describedby="contact-error">
+        <p class="hint">Only logged-in students can see this.</p>
+        {{ field_error(errors, 'contact') }}
+      </div>
+
+      <div class="field">
+        <label for="image">Photo (optional)</label>
+        {% if editing and item.image_filename %}
+          <div class="current-image">
+            <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="Current photo">
+            <label class="check"><input type="checkbox" name="remove_image" value="1"> Remove current photo</label>
+          </div>
+        {% endif %}
+        <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="image-error">
+        <p class="hint">JPG, PNG, GIF or WebP, up to 5 MB.{% if editing and item.image_filename %} Choosing a new file replaces the current one.{% endif %}</p>
+        <p class="field-error" id="image-js-error" hidden></p>
+        {{ field_error(errors, 'image') }}
+        <img id="image-preview" class="image-preview" alt="Preview of the chosen photo" hidden>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn {{ 'btn-lost' if is_lost else 'btn-found' }}" type="submit">
+          {{ 'Save changes' if editing else 'Publish post' }}
+        </button>
+        <a class="btn btn-ghost" href="{{ url_for('item_detail', item_id=item.id) if editing else url_for('index') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
